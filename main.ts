@@ -28,6 +28,9 @@ const FAST_N = 4;
 const SLOW_N = 96;
 const WARMUP = 84;
 const BUY_PCT = 50;
+/** EMA smoothing factors, 2 / (N + 1), computed once instead of on every candle. */
+const FAST_K = 2 / (FAST_N + 1);
+const SLOW_K = 2 / (SLOW_N + 1);
 
 const HOLD_LINE = '{"action":"hold"}\n';
 
@@ -163,8 +166,8 @@ function decide(line: string): string {
     tr.fast = x;
     tr.slow = x;
   } else {
-    tr.fast = x * (2 / (FAST_N + 1)) + tr.fast * (1 - 2 / (FAST_N + 1));
-    tr.slow = x * (2 / (SLOW_N + 1)) + tr.slow * (1 - 2 / (SLOW_N + 1));
+    tr.fast = x * FAST_K + tr.fast * (1 - FAST_K);
+    tr.slow = x * SLOW_K + tr.slow * (1 - SLOW_K);
   }
   tr.seen += 1;
 
